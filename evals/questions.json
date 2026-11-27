@@ -1,0 +1,38 @@
+[
+  {
+    "id": "q1",
+    "question": "What is the difference between 3NF and BCNF?",
+    "relevant_ids": ["normalization::2", "normalization::3"],
+    "reference_answer": "3NF allows a non-superkey determinant when the dependent attribute is part of a candidate key; BCNF requires every determinant to be a superkey, so it is stricter. The teacher-subject example is in 3NF but not BCNF."
+  },
+  {
+    "id": "q2",
+    "question": "When does a clustered index help most?",
+    "relevant_ids": ["indexing::1"],
+    "reference_answer": "It defines the physical row order and helps range queries, because matching rows sit next to each other on disk. A table can have only one."
+  },
+  {
+    "id": "q3",
+    "question": "What does REPEATABLE READ prevent, and what can it still allow?",
+    "relevant_ids": ["transactions::2"],
+    "reference_answer": "It prevents dirty reads and non-repeatable reads by using one snapshot for the whole transaction. The standard still allows phantom reads, though InnoDB reduces them with gap locks."
+  },
+  {
+    "id": "q4",
+    "question": "How does a LEFT JOIN differ from an INNER JOIN?",
+    "relevant_ids": ["sql-joins::0", "sql-joins::1"],
+    "reference_answer": "INNER JOIN keeps only rows that match on both sides. LEFT JOIN keeps every row from the left table and fills unmatched right columns with NULL."
+  },
+  {
+    "id": "q5",
+    "question": "What is the leftmost prefix rule for composite indexes?",
+    "relevant_ids": ["indexing::3"],
+    "reference_answer": "An index on (last_name, first_name) can serve conditions on last_name, or on both columns, but not on first_name alone."
+  },
+  {
+    "id": "q6",
+    "question": "What is the capital of France?",
+    "relevant_ids": [],
+    "reference_answer": null
+  }
+]

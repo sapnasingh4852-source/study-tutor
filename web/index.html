@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Study Tutor</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --ink: #1c2330;
+      --muted: #6b7484;
+      --line: #e3e6ec;
+      --accent: #2f6fed;
+      --accent-soft: #eaf1ff;
+      --bot: #f2f4f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 760px;
+      height: min(720px, calc(100vh - 48px));
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(20, 30, 50, 0.06);
+    }
+    header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 17px; font-weight: 600; }
+    header span { color: var(--muted); font-size: 12px; }
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg { display: flex; gap: 10px; max-width: 88%; }
+    .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+    .avatar {
+      width: 30px; height: 30px; flex: 0 0 30px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 11px; font-weight: 600;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .msg.user .avatar { background: #e9ecef; color: #46505f; }
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bot);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .msg.user .bubble { background: var(--accent); color: #fff; }
+    .sources {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sources code {
+      font-size: 11px;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .msg.user .sources { display: none; }
+    .typing { color: var(--muted); font-size: 13px; }
+    form {
+      display: flex;
+      gap: 10px;
+      padding: 16px 18px;
+      border-top: 1px solid var(--line);
+      background: var(--card);
+    }
+    textarea {
+      flex: 1;
+      resize: none;
+      height: 44px;
+      max-height: 120px;
+      padding: 11px 14px;
+      font: inherit;
+      color: inherit;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 0 18px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: default; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <h1>Study Tutor</h1>
+      <span>answers from your notes only</span>
+    </header>
+    <main id="chat">
+      <div class="msg bot">
+        <div class="avatar">T</div>
+        <div class="bubble">Ask me something from your notes. If a topic is not in the notes, I will say so instead of guessing.</div>
+      </div>
+    </main>
+    <form id="form">
+      <textarea id="input" placeholder="Ask about normalization, indexes, joins, transactions..." rows="1"></textarea>
+      <button id="send" type="submit">Send</button>
+    </form>
+  </div>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+    const send = document.getElementById('send');
+
+    function addMessage(role, text, sources) {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg ' + role;
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = role === 'user' ? 'You' : 'T';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = text;
+
+      if (sources && sources.length) {
+        const tags = document.createElement('div');
+        tags.className = 'sources';
+        for (const id of sources) {
+          const tag = document.createElement('code');
+          tag.textContent = id;
+          tags.appendChild(tag);
+        }
+        bubble.appendChild(tags);
+      }
+
+      wrap.append(avatar, bubble);
+      chat.appendChild(wrap);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const message = input.value.trim();
+      if (!message || send.disabled) return;
+
+      addMessage('user', message);
+      input.value = '';
+      send.disabled = true;
+
+      const pending = document.createElement('div');
+      pending.className = 'msg bot';
+      pending.innerHTML = '<div class="avatar">T</div><div class="typing">thinking...</div>';
+      chat.appendChild(pending);
+      chat.scrollTop = chat.scrollHeight;
+
+      try {
+        const response = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message }),
+        });
+        const data = await response.json();
+        pending.remove();
+        addMessage('bot', data.answer || data.error || 'No response.', data.sources);
+      } catch (error) {
+        pending.remove();
+        addMessage('bot', 'Could not reach the server.');
+      } finally {
+        send.disabled = false;
+        input.focus();
+      }
+    });
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+  </script>
+</body>
+</html>
